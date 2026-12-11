@@ -95,6 +95,15 @@ function resolveCwd(raw, base) {
   return path.resolve(base, p);
 }
 
+// True only when candidate is root itself or a descendant. Handles Windows
+// drive paths even when the tests run on another platform.
+function isWithin(root, candidate) {
+  const win = isWindowsAbsolute(root) || isWindowsAbsolute(candidate);
+  const api = win ? path.win32 : path;
+  const rel = api.relative(api.resolve(root), api.resolve(candidate));
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + api.sep) && !api.isAbsolute(rel));
+}
+
 function sameFolder(a, b) {
   const left = String(a || '');
   const right = String(b || '');
@@ -581,7 +590,7 @@ function luaMacros(macros) {
 module.exports = {
   fromHex, pad3, slotNumber, chatKey, sessKey,
   alreadyHandled, markHandled, pruneStale, MONTH_MS,
-  resolveCwd, sameFolder, baseName,
+  resolveCwd, sameFolder, isWithin, baseName,
   parseFlags, jobsFromStrip, parseOutbox, systemPrompt, splitSummary, ICON_KINDS, splitIcon,
   ruleFor, describeToolUse,
   luaStr, luaTable, SILENT_WAV,

@@ -145,6 +145,16 @@ test('resolveCwd: empty is the default, relative joins it, ~ is home, absolute w
   assert.ok(!P.sameFolder('C:\\a', 'C:\\a\\b'));
 });
 
+test('isWithin prevents escaping the configured project root', () => {
+  const root = path.resolve('/work/project');
+  assert.equal(P.isWithin(root, root), true);
+  assert.equal(P.isWithin(root, path.join(root, 'src')), true);
+  assert.equal(P.isWithin(root, path.resolve(root, '..', 'secrets')), false);
+  assert.equal(P.isWithin('C:\\work\\project', 'C:\\work\\project\\src'), true);
+  assert.equal(P.isWithin('C:\\work\\project', 'C:\\work\\secrets'), false);
+  assert.equal(P.isWithin('C:\\work\\project', 'D:\\private'), false);
+});
+
 test('ruleFor turns denials into prefix rules', () => {
   assert.equal(P.ruleFor({ tool_name: 'WebSearch' }), 'WebSearch');
   assert.equal(P.ruleFor({ tool_name: 'Bash', tool_input: { command: 'cargo build --release' } }), 'Bash(cargo:*)');

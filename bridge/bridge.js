@@ -84,7 +84,27 @@ const DEFAULT_CWD = path.resolve(
 const DEFAULT_CWD_SOURCE = projectIdx >= 0 ? '--project' : process.env.WOW_AI_PROJECT ? 'WOW_AI_PROJECT'
   : !insideRepo(process.cwd()) ? 'started here' : 'config.json';
 
-const resolveCwd = raw => P.resolveCwd(raw, DEFAULT_CWD);
+// A chat may work only inside the configured project root. Resolve both the
+// lexical path and the real path so absolute paths, "..", and symlinks cannot
+// escape the workspace. The selected folder must already exist.
+function resolveCwd(raw) {
+  const candidate = path.resolve(P.resolveCwd(raw, DEFAULT_CWD));
+  const root = path.resolve(DEFAULT_CWD);
+  if (!P.isWithin(root, candidate)) {
+    throw new Error(`Folder is outside the allowed project root: ${candidate}`);
+  }
+  let realRoot, realCandidate;
+  try {
+    realRoot = fs.realpathSync(root);
+    realCandidate = fs.realpathSync(candidate);
+  } catch {
+    return candidate; // runJob reports a missing folder without starting an agent
+  }
+  if (!P.isWithin(realRoot, realCandidate)) {
+    throw new Error(`Folder resolves outside the allowed project root (symlink): ${candidate}`);
+  }
+  return realCandidate;
+}
 const { sameFolder } = P;
 // Subfolders of the default folder, for the "folder not found" hint.
 function siblingFolders() {
@@ -498,7 +518,13 @@ function drainQueue() {
 
 function runJob(job) {
   const key = chatKey(job);
-  const cwd = resolveCwd(job.cwd);
+  let cwd;
+  try {
+    cwd = resolveCwd(job.cwd);
+  } catch (e) {
+    finish(job, 'error', `Folder rejected: ${e.message}\nThe bridge is restricted to its configured defaultCwd project root.`);
+    return;
+  }
   job.cwd = cwd;
   const tag = `#${job.id}${job.session ? '@' + job.session : ''}`;
   signal('sig', job.id, false);
