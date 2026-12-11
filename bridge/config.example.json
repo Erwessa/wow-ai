@@ -59,15 +59,8 @@
       "allowedTools": [
         "WebSearch",
         "WebFetch",
-        "Bash(git:*)",
-        "Bash(npm:*)",
-        "Bash(npx:*)",
-        "Bash(node:*)",
-        "Bash(python:*)",
-        "Bash(pip:*)",
-        "Bash(pytest:*)",
-        "Bash(ls:*)",
-        "Bash(dir:*)"
+        "WebSearch",
+        "WebFetch"
       ],
       "deniedTools": [],
       "extraArgs": []
