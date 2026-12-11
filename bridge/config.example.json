@@ -8,7 +8,7 @@
   "actMax": 60,
   "presenceMax": 2000,
   "presenceIntervalMs": 30000,
-  "maxParallel": 3,
+  "maxParallel": 1,
   "capture": {
     "enabled": true,
     "processName": "Wow",
@@ -20,7 +20,7 @@
     "windowName": "",
     "keepComposited": false
   },
-  "agent": "claude",
+  "agent": "codex",
   "agents": {
     "claude": {
       "path": "",
@@ -28,16 +28,7 @@
       "permissionMode": "acceptEdits",
       "allowedTools": [
         "WebSearch",
-        "WebFetch",
-        "Bash(git:*)",
-        "Bash(npm:*)",
-        "Bash(npx:*)",
-        "Bash(node:*)",
-        "Bash(python:*)",
-        "Bash(pip:*)",
-        "Bash(pytest:*)",
-        "Bash(ls:*)",
-        "Bash(dir:*)"
+        "WebFetch"
       ],
       "deniedTools": [],
       "extraArgs": []
