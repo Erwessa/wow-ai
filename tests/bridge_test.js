@@ -150,9 +150,9 @@ test('isWithin prevents escaping the configured project root', () => {
   assert.equal(P.isWithin(root, root), true);
   assert.equal(P.isWithin(root, path.join(root, 'src')), true);
   assert.equal(P.isWithin(root, path.resolve(root, '..', 'secrets')), false);
-  assert.equal(P.isWithin('C:\\\\work\\\\project', 'C:\\\\work\\\\project\\\\src'), true);
-  assert.equal(P.isWithin('C:\\\\work\\\\project', 'C:\\\\work\\\\secrets'), false);
-  assert.equal(P.isWithin('C:\\\\work\\\\project', 'D:\\\\private'), false);
+  assert.equal(P.isWithin('C:\\work\\project', 'C:\\work\\project\\\\src'), true);
+  assert.equal(P.isWithin('C:\\work\\project', 'C:\\work\\secrets'), false);
+  assert.equal(P.isWithin('C:\\work\\project', 'D:\\private'), false);
 });
 
 test('ruleFor turns denials into prefix rules', () => {
