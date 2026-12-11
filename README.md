@@ -208,9 +208,13 @@ The system prompt tells every agent how to hand marks to the bridge: append comm
 
 `/aimap` is a shorter alias. To remove layers for good, ask the agent ("clear the map", "remove the mining route").
 
-### Permissions
+### Permissions and workspace safety
 
-The agents run headless, so they can't ask you to approve a tool. Each agent's block in `bridge/config.json` has a `permissionMode`, `acceptEdits` by default: file edits inside the project are auto-approved, `allowedTools` lists the commands it may run (`Bash(git:*)` is any command starting with `git`; the same rule syntax for every agent, translated for Grok), and `deniedTools` the ones it never may. What happens to anything else differs. Claude denies it. Codex has no allowlist: it runs commands in a sandbox that can write the project folder but not reach the network (unless `networkAccess` is on), and explains a blocked command in its reply. Grok's headless mode runs ordinary commands on its own and blocks the dangerous ones (deleting a project file, pushing) unless a rule allows them. With Claude and Grok the reply then grows an **Allow WebSearch, Bash(cargo:*) & retry** button: click it, the rules are added to that agent's list in your config permanently, and the agent resumes where it stopped. The rule is a prefix (`Bash(rm:*)` allows any `rm`), so read the button before clicking. `bypassPermissions` gives any agent full autonomy; you decide. The mapping per agent, as measured against the real CLIs, is in [docs/AGENTS.md](docs/AGENTS.md).
+The bridge runs agents headless, so an agent cannot rely on an interactive approval prompt. The shipped example therefore defaults to **Codex** with its workspace-write sandbox and network access disabled; Claude and Grok start with only web search/fetch explicitly allowlisted. Keep `bypassPermissions`, `--dangerously-bypass-approvals-and-sandbox`, and equivalent unrestricted modes off.
+
+**Workspace boundary:** every chat folder must be the configured `defaultCwd` or one of its existing subfolders. Absolute paths outside it, `..` escapes, and symlinks that resolve outside it are rejected before an agent starts. Set `defaultCwd` to a dedicated workspace directory rather than your home folder or an entire drive. The bridge does not provide an operating-system security boundary: run it as a normal, non-admin user and do not keep secrets inside the workspace.
+
+The example uses one parallel agent run at a time. Review permission changes before accepting an **Allow ... & retry** action: allow rules persist in `bridge/config.json`, and prefix rules such as `Bash(rm:*)` can authorize many commands. The mapping per agent, as measured against the real CLIs, is in [docs/AGENTS.md](docs/AGENTS.md).
 
 ## Configuration (`bridge/config.json`)
 
